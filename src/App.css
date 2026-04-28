@@ -1,0 +1,263 @@
+.app-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.gesture-status {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  z-index: 50;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.overlay-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: 1px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.palm-orbit {
+  position: fixed;
+  width: 0;
+  height: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 45;
+  animation: palm-orbit-spin 2.8s linear infinite;
+}
+
+.palm-orbit-letter {
+  --orbit-radius: 52px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: rgba(255, 195, 90, 0.95);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 12px rgba(255, 165, 0, 0.8);
+  transform:
+    rotate(var(--orbit-angle))
+    translateX(var(--orbit-radius))
+    rotate(calc(var(--orbit-angle) * -1));
+  animation: palm-orbit-counter 2.8s linear infinite;
+  animation-delay: var(--orbit-delay);
+}
+
+.gesture-menu {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(92vw, 920px);
+  padding: 16px 18px;
+  border-radius: 28px;
+  background: rgba(8, 14, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  z-index: 60;
+}
+
+.gesture-menu__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: #fff;
+}
+
+.gesture-menu__title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gesture-menu__hint {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.gesture-menu__sections {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gesture-menu__section {
+  min-width: 0;
+}
+
+.gesture-menu__section-title {
+  margin-bottom: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.gesture-menu__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gesture-menu__item {
+  position: relative;
+  min-width: 62px;
+  padding: 10px 11px 14px;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-family: inherit;
+  cursor: default;
+  overflow: hidden;
+}
+
+.gesture-menu__item.is-active {
+  border-color: rgba(0, 255, 255, 0.55);
+  box-shadow: 0 0 0 1px rgba(0, 255, 255, 0.18), 0 0 22px rgba(0, 255, 255, 0.16);
+}
+
+.gesture-menu__item.is-hovered {
+  border-color: rgba(255, 255, 255, 0.32);
+  transform: translateY(-1px);
+}
+
+.gesture-menu__swatch {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.gesture-menu__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+}
+
+.gesture-menu__meta {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.gesture-menu__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(0, 255, 255, 0.1), rgba(0, 255, 255, 0.95));
+  transform-origin: left center;
+}
+
+@media (max-width: 960px) {
+  .gesture-menu {
+    width: min(94vw, 720px);
+    padding: 14px;
+  }
+
+  .gesture-menu__sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gesture-menu {
+    bottom: 12px;
+    width: calc(100vw - 16px);
+    border-radius: 22px;
+  }
+
+  .gesture-menu__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gesture-menu__sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes palm-orbit-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes palm-orbit-counter {
+  from {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.35);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+
+/* Custom range slider styling */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  outline: none;
+  margin: 12px 0;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  transition: all 0.2s;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+}
