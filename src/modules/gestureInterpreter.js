@@ -32,11 +32,12 @@ export class GestureInterpreter {
     // Gesture smoothing: require N consecutive frames of a new gesture before switching
     this._lastControlGesture = CONTROL_GESTURES.IDLE;
     this._idleFrameCount = 0;
-    this._idleFramesRequired = 4; // Need 4 consecutive IDLE frames before releasing
+    this._idleFramesRequired = 6; // Need 6 consecutive IDLE frames before releasing
 
-    this.primaryPositionSmoothing = 0.24;
-    this.secondaryPositionSmoothing = 0.2;
+    this.primaryPositionSmoothing = 0.18;
+    this.secondaryPositionSmoothing = 0.15;
     this.pointBuffers = {};
+    this._velocityBuffers = {};
   }
 
   /**
@@ -240,13 +241,14 @@ export class GestureInterpreter {
     if (!point) return null;
 
     const previous = this.pointBuffers[key];
-    const baseAlpha = key.startsWith('secondary')
-      ? this.secondaryPositionSmoothing
-      : this.primaryPositionSmoothing;
+    const prevVelocity = this._velocityBuffers[key] || { vx: 0, vy: 0 };
+    const isSecondary = key.startsWith('secondary');
+    const isErase = key.includes('erase');
 
     if (!previous) {
       const initialPoint = { x: point.x, y: point.y, z: point.z ?? 0 };
       this.pointBuffers[key] = initialPoint;
+      this._velocityBuffers[key] = { vx: 0, vy: 0 };
       return { ...initialPoint };
     }
 
@@ -254,14 +256,35 @@ export class GestureInterpreter {
     const dy = point.y - previous.y;
     const dz = (point.z ?? 0) - previous.z;
     const movement = Math.hypot(dx, dy);
-    const deadzone = key.includes('erase') ? 0.0015 : 0.001;
 
-    if (movement < deadzone && Math.abs(dz) < 0.002) {
+    // Adaptive dead zone: larger for erase, base for others
+    const deadzone = isErase ? 0.003 : 0.002;
+
+    if (movement < deadzone && Math.abs(dz) < 0.003) {
+      // Decay velocity toward zero when in dead zone
+      this._velocityBuffers[key] = { vx: prevVelocity.vx * 0.5, vy: prevVelocity.vy * 0.5 };
       return { ...previous };
     }
 
-    const alphaBoost = movement > 0.03 ? 0.12 : movement > 0.015 ? 0.06 : 0;
-    const alpha = Math.min(0.45, baseAlpha + alphaBoost);
+    // 1€ filter inspired: adaptive alpha based on velocity
+    // Higher velocity → higher alpha (more responsive)
+    // Lower velocity → lower alpha (more stable, less jitter)
+    const baseMinCutoff = isSecondary ? 0.008 : 0.012; // stability at rest
+    const betaCoeff = isSecondary ? 0.004 : 0.007;      // responsiveness to speed
+    const dCutoff = 0.7; // derivative cutoff
+
+    // Smooth the velocity (derivative) first
+    const alphaD = 1.0 / (1.0 + (1.0 / (2 * Math.PI * dCutoff)));
+    const smoothVx = prevVelocity.vx + alphaD * (dx - prevVelocity.vx);
+    const smoothVy = prevVelocity.vy + alphaD * (dy - prevVelocity.vy);
+    this._velocityBuffers[key] = { vx: smoothVx, vy: smoothVy };
+
+    const speed = Math.hypot(smoothVx, smoothVy);
+
+    // Adaptive cutoff frequency
+    const cutoff = baseMinCutoff + betaCoeff * speed;
+    const tau = 1.0 / (2 * Math.PI * cutoff);
+    const alpha = Math.max(0.05, Math.min(0.65, 1.0 / (1.0 + tau)));
 
     const smoothedPoint = {
       x: previous.x + dx * alpha,
@@ -278,6 +301,11 @@ export class GestureInterpreter {
       .filter((key) => key.startsWith(prefix))
       .forEach((key) => {
         delete this.pointBuffers[key];
+      });
+    Object.keys(this._velocityBuffers)
+      .filter((key) => key.startsWith(prefix))
+      .forEach((key) => {
+        delete this._velocityBuffers[key];
       });
   }
 

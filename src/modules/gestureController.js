@@ -13,10 +13,10 @@ export class GestureController {
     this.gestureStartTime = Date.now();
     this.pendingGesture = GESTURES.IDLE;
     this.pendingFrames = 0;
-    this.framesToConfirm = 2;
-    this.idleFramesToConfirm = 3;
-    this.eraseFramesToConfirm = 4;
-    this.clearFramesToConfirm = 6;
+    this.framesToConfirm = 3;
+    this.idleFramesToConfirm = 2;
+    this.eraseFramesToConfirm = 5;
+    this.clearFramesToConfirm = 8;
   }
 
   detectGesture(landmarks) {
@@ -52,8 +52,14 @@ export class GestureController {
       return GESTURES.ERASE;
     }
 
-    // 3. Draw stays forgiving so slight middle-finger noise does not stop the stroke.
-    if (indexUp && !ringUp && !pinkyUp) {
+    // 3. Two fingers up (index + middle) = IDLE / stop drawing
+    //    This is the "pointer" gesture — user is indicating they want to pause.
+    if (indexUp && middleUp && !ringUp && !pinkyUp) {
+      return GESTURES.IDLE;
+    }
+
+    // 4. Only index finger up = DRAW
+    if (indexUp && !middleUp && !ringUp && !pinkyUp) {
       return GESTURES.DRAW;
     }
 

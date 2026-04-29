@@ -19,10 +19,10 @@ const DrawingCanvas = forwardRef(({
   const lastPointRef = useRef(null);
   const settingsRef = useRef(settings);
   const drawConfigRef = useRef({
-    smoothing: 0.38,
-    minPointDistance: 0.8,
-    interpolationStep: 4,
-    maxJumpDistance: 110,
+    smoothing: 0.30,
+    minPointDistance: 1.2,
+    interpolationStep: 3,
+    maxJumpDistance: 150,
   });
 
   // Track control gesture for rendering
